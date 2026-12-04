@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ทุบไข่ทอง รับเลขนำโชค</title>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;800&family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --red:#c0272d; --red-dark:#8e1018; --green:#2f9e52; --green-dark:#1d7a3a;
+    --gold-1:#fffbd0; --gold-2:#ffd84a; --gold-3:#f2a90f; --gold-4:#b86a00;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{font-family:'Kanit',sans-serif;background:#cfe8f7;color:#fff}
+
+  /* ================= SCENE / BACKGROUND ================= */
+  .scene{
+    position:relative; min-height:100vh; overflow:hidden;
+    display:flex; align-items:center; justify-content:center;
+    padding:90px 16px 50px;
+    background:
+      radial-gradient(ellipse at 15% 20%, rgba(255,255,255,.9) 0, rgba(255,255,255,0) 40%),
+      radial-gradient(ellipse at 85% 70%, rgba(255,255,255,.85) 0, rgba(255,255,255,0) 45%),
+      linear-gradient(180deg,#bfe0f4 0%,#e4f3fb 55%,#cfe6f4 100%);
+    animation:bgShift 18s ease-in-out infinite alternate;
+    background-size:140% 140%,140% 140%,100% 100%;
+  }
+  @keyframes bgShift{
+    from{background-position:0% 0%,100% 100%,0 0}
+    to{background-position:30% 20%,70% 80%,0 0}
+  }
+  #snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+
+  .cloud{position:absolute;background:#fff;border-radius:60px;opacity:.65;filter:blur(2px);z-index:0;animation:drift linear infinite}
+  .cloud::before,.cloud::after{content:"";position:absolute;background:#fff;border-radius:50%}
+  .cloud::before{width:50%;height:160%;left:15%;top:-70%}
+  .cloud::after{width:36%;height:130%;right:15%;top:-45%}
+  .cloud.c1{width:200px;height:46px;top:12%;left:-240px;animation-duration:60s}
+  .cloud.c2{width:150px;height:36px;top:62%;left:-200px;animation-duration:80s;animation-delay:-30s}
+  .cloud.c3{width:240px;height:54px;top:84%;left:-280px;animation-duration:100s;animation-delay:-60s}
+  @keyframes drift{to{transform:translateX(calc(100vw + 520px))}}
+
+  /* ================= TITLE BANNER ================= */
+  .banner{
+    position:absolute; top:0; left:50%; transform:translateX(-50%);
+    z-index:6; padding:10px 46px 14px;
+    background:linear-gradient(#e23b3b,#b3201f);
+    border-radius:0 0 28px 28px;
+    border:3px solid #fff3; border-top:0;
+    box-shadow:0 8px 18px rgba(120,10,10,.35);
+    font-family:'Mountains of Christmas','Kanit',sans-serif;
+    font-size:clamp(24px,4.4vw,40px); font-weight:800; color:#fff;
+    text-shadow:0 3px 0 #7d1010; letter-spacing:1px; white-space:nowrap;
+    animation:bannerSwing 3.5s ease-in-out infinite; transform-origin:top center;
+  }
+  @keyframes bannerSwing{
+    0%,100%{transform:translateX(-50%) rotate(-1.2deg)}
+    50%{transform:translateX(-50%) rotate(1.2deg)}
+  }
+
+  /* ================= CARTOON CHARACTERS ================= */
+  .char{position:absolute;z-index:5;filter:drop-shadow(0 8px 6px rgba(40,80,120,.25));animation:floaty 3.6s ease-in-out infinite alternate}
+  .char svg{display:block;width:100%;height:auto}
+  .snowman{width:clamp(70px,9vw,120px);top:2%;left:30%;animation-delay:-.6s}
+  .penguin{width:clamp(80px,11vw,140px);top:3%;left:3%;animation-delay:-1.4s}
+  .present{width:clamp(80px,11vw,150px);top:1%;right:4%;animation-delay:-2s}
+  .reindeer{width:clamp(70px,9vw,120px);bottom:4%;left:2%;animation-delay:-.2s}
+  .snowman2{width:clamp(60px,7vw,95px);bottom:5%;right:3%;animation-delay:-2.6s}
+  @keyframes floaty{
+    from{transform:translateY(-8px) rotate(-4deg)}
+    to{transform:translateY(10px) rotate(4deg)}
+  }
+  .walker{position:absolute;bottom:1%;left:-160px;width:80px;z-index:5;animation:walk 28s linear infinite}
+  .walker svg{width:100%;animation:hop .6s ease-in-out infinite alternate}
+  @keyframes walk{to{left:calc(100% + 160px)}}
+  @keyframes hop{from{transform:translateY(0) rotate(-5deg)}to{transform:translateY(-12px) rotate(5deg)}}
+
+  /* ================= MAIN STAGE ================= */
+  .stage{position:relative;z-index:4;width:min(920px,100%);display:flex;flex-direction:column;align-items:center}
+
+  .box{
+    position:relative; width:100%;
+    background:linear-gradient(160deg,#d6323a,#a91c22);
+    border:4px solid #e8545a; border-radius:18px; padding:30px 30px 52px;
+    box-shadow:0 18px 30px rgba(110,10,20,.4), inset 0 0 0 3px rgba(255,255,255,.12);
+  }
+  .satin{
+    position:relative; border-radius:10px; padding:56px 28px 50px;
+    background:
+      radial-gradient(ellipse at 30% 20%, rgba(255,140,140,.55) 0, transparent 45%),
+      radial-gradient(ellipse at 80% 80%, rgba(40,0,0,.5) 0, transparent 50%),
+      repeating-linear-gradient(115deg, #a50f1c 0 18px, #8c0b17 18px 36px);
+    box-shadow:inset 0 6px 22px rgba(0,0,0,.55);
+    display:grid; grid-template-columns:repeat(6,1fr); row-gap:40px;
+  }
+  .slot{grid-column:span 2;position:relative;display:flex;justify-content:center;align-items:center}
+  .slot:nth-child(4){grid-column:2 / 4}
+  .slot:nth-child(5){grid-column:4 / 6}
+
+  /* ---- the golden egg ---- */
+  .egg{
+    position:relative; width:100%; max-width:190px; aspect-ratio:.78;
+    border:0; cursor:pointer; outline:0;
+    border-radius:50% 50% 50% 50% / 62% 62% 38% 38%;
+    background:radial-gradient(ellipse at 36% 28%, var(--gold-1) 0, var(--gold-2) 28%, var(--gold-3) 66%, var(--gold-4) 100%);
+    box-shadow: inset -9px -12px 20px rgba(140,60,0,.5), inset 6px 6px 14px rgba(255,255,255,.55), 0 12px 14px rgba(0,0,0,.4);
+    transition:transform .25s, filter .35s, opacity .35s;
+    animation:eggBob 2.8s ease-in-out infinite;
+  }
+  .slot:nth-child(2) .egg{animation-delay:-.5s}
+  .slot:nth-child(3) .egg{animation-delay:-1s}
+  .slot:nth-child(4) .egg{animation-delay:-1.5s}
+  .slot:nth-child(5) .egg{animation-delay:-2s}
+  @keyframes eggBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+  .egg::before{
+    content:""; position:absolute; left:18%; top:10%; width:30%; height:26%;
+    background:radial-gradient(ellipse, rgba(255,255,255,.95), rgba(255,255,255,0) 70%);
+    border-radius:50%; transform:rotate(-28deg);
+  }
+  .egg:hover:not(:disabled),.egg:focus-visible{transform:translateY(-10px) scale(1.07);filter:brightness(1.1)}
+  .egg .num{
+    position:absolute; left:50%; top:56%; transform:translate(-50%,-50%);
+    min-width:52%; padding:3px 10px; text-align:center;
+    font-weight:800; font-size:clamp(16px,2.6vw,24px); color:#7a3d00;
+    background:rgba(255,248,210,.78); border-radius:999px;
+    text-shadow:0 1px 0 #fff; box-shadow:0 2px 4px rgba(120,60,0,.35);
+  }
+  .egg:disabled{cursor:default}
+  .egg.locked{filter:grayscale(.55) brightness(.65);animation:none;opacity:.8}
+  .egg.shake{animation:shake .45s linear}
+  @keyframes shake{
+    0%,100%{transform:rotate(0)}15%{transform:rotate(-9deg)}35%{transform:rotate(9deg)}
+    55%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}
+  }
+  .egg.broken{transform:scale(.2);opacity:0;pointer-events:none}
+
+  .reveal{
+    position:absolute; inset:0; margin:auto; width:130px; height:130px; border-radius:50%;
+    display:none; align-items:center; justify-content:center;
+    font-weight:800; font-size:54px; color:#7a3d00;
+    background:radial-gradient(circle, #fffbe0 0, #ffe46b 55%, #f4b01a 100%);
+    box-shadow:0 0 0 6px rgba(255,255,255,.35), 0 0 34px 10px rgba(255,220,90,.9);
+    z-index:3; cursor:pointer;
+  }
+  .reveal.show{display:flex;animation:pop .7s cubic-bezier(.2,1.6,.4,1)}
+  @keyframes pop{from{transform:scale(0) rotate(-180deg)}to{transform:scale(1) rotate(0)}}
+  .shard{position:absolute;width:9px;height:12px;background:linear-gradient(#ffe97a,#d98c00);border-radius:3px 6px 3px 6px;pointer-events:none;z-index:4}
+
+  /* hammer */
+  .hammer{
+    position:absolute; z-index:8; left:2%; top:-2%; width:80px; height:96px;
+    pointer-events:none; transform-origin:50% 100%;
+    transition:left .35s cubic-bezier(.3,1.2,.5,1), top .35s cubic-bezier(.3,1.2,.5,1);
+    filter:drop-shadow(0 6px 4px rgba(0,0,0,.4));
+  }
+  .hammer .head{position:absolute;left:8px;top:0;width:64px;height:32px;border-radius:8px;
+    background:linear-gradient(#d9a066,#8a5524 90%);border:2px solid #6b3f17;transform:rotate(-8deg)}
+  .hammer .handle{position:absolute;left:34px;top:26px;width:12px;height:70px;border-radius:6px;
+    background:linear-gradient(90deg,#b87a3d,#8a5524);transform:rotate(-8deg);transform-origin:top}
+  .hammer.idle{animation:hamIdle 2s ease-in-out infinite alternate;transform:rotate(-30deg)}
+  @keyframes hamIdle{from{transform:rotate(-36deg)}to{transform:rotate(-24deg)}}
+  .hammer.hit{animation:hamHit .5s ease-in forwards}
+  @keyframes hamHit{
+    0%{transform:rotate(-50deg) translateY(-14px)}
+    55%{transform:rotate(18deg) translateY(30px)}
+    100%{transform:rotate(-20deg) translateY(0)}
+  }
+
+  /* green ribbon + tag + ornament */
+  .ribbon{
+    position:absolute; z-index:7; left:-3%; right:-3%; bottom:12px; height:28px;
+    background:linear-gradient(#3dbb64,#1f8040); transform:rotate(-2.5deg);
+    border-radius:3px; box-shadow:0 6px 10px rgba(0,50,10,.4); pointer-events:none;
+  }
+  .ribbon::after{content:"เทศกาลหิมะ";position:absolute;right:22%;top:-4px;padding:6px 14px;
+    background:#e9eef0;color:#6d7f88;font-size:13px;font-weight:600;border-radius:3px;transform:rotate(3deg);
+    box-shadow:0 4px 8px rgba(0,0,0,.25)}
+  .ornament{position:absolute;z-index:8;right:12%;bottom:-6%;width:46px;height:46px;border-radius:50%;
+    background:radial-gradient(circle at 32% 30%,#ff9a8a,#d3202d 55%,#7e0a14);
+    box-shadow:0 6px 8px rgba(0,0,0,.35);animation:swing 3s ease-in-out infinite alternate;transform-origin:50% -20px}
+  .ornament::before{content:"";position:absolute;left:50%;top:-9px;width:16px;height:12px;margin-left:-8px;background:#e6b94a;border-radius:3px}
+  @keyframes swing{from{transform:rotate(-8deg)}to{transform:rotate(8deg)}}
+
+  .hint{margin-top:22px;max-width:640px;text-align:center;font-size:15px;line-height:1.6;color:#8e1018;
+    background:rgba(255,255,255,.75);padding:8px 20px;border-radius:999px;box-shadow:0 4px 10px rgba(60,100,140,.2)}
+  .hint b{color:#c0272d}
+  .again{display:none;margin-top:16px;border:0;cursor:pointer;font-family:inherit;font-weight:800;font-size:20px;color:#fff;
+    padding:12px 40px;border-radius:999px;background:linear-gradient(#4cc975,#25934a);box-shadow:0 6px 0 #17622f,0 12px 18px rgba(0,0,0,.25);
+    animation:bounceBtn 1.2s ease-in-out infinite}
+  .again.show{display:inline-block}
+  .again:active{transform:translateY(4px);box-shadow:0 2px 0 #17622f}
+  @keyframes bounceBtn{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+
+  /* ================= RESULT MODAL ================= */
+  .modal{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;
+    background:rgba(20,40,70,.55);backdrop-filter:blur(3px);padding:16px}
+  .modal.show{display:flex}
+  .card{
+    position:relative;width:min(480px,100%);max-height:94vh;overflow-y:auto;
+    text-align:center;padding:30px 24px 26px;border-radius:20px;
+    background:linear-gradient(160deg,#d6323a,#a21820);border:4px solid #ffd966;
+    box-shadow:0 20px 50px rgba(0,0,0,.45);animation:cardIn .5s cubic-bezier(.2,1.5,.4,1);
+  }
+  @keyframes cardIn{from{transform:scale(.4) rotate(-8deg);opacity:0}to{transform:none;opacity:1}}
+  .card h2{font-size:22px;margin-bottom:6px}
+  .card .small{font-size:14px;color:#ffe3e0}
+  .card .big{
+    margin:8px auto 18px;width:76px;height:76px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-size:34px;font-weight:800;color:#7a3d00;
+    background:radial-gradient(circle,#fffbe0 0,#ffe46b 55%,#f4b01a 100%);
+    box-shadow:0 0 0 8px rgba(255,255,255,.3),0 0 40px 12px rgba(255,220,90,.8);
+  }
+  .btn{
+    border:0;cursor:pointer;font-family:inherit;font-weight:600;font-size:13px;color:#fff;
+    padding:7px 16px;border-radius:7px;box-shadow:0 3px 0 rgba(0,0,0,.25);transition:transform .15s;
+  }
+  .btn:hover{transform:translateY(-2px)} .btn:active{transform:translateY(2px);box-shadow:none}
+  .btn.blue{background:linear-gradient(#5a7fe0,#3a58c0)}
+  .btn.red{background:linear-gradient(#ef5a50,#c9302f)}
+  .modal .btn+.btn{margin-left:8px}
+  .confetti{position:fixed;top:-12px;width:10px;height:14px;z-index:60;pointer-events:none;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+
+  /* ===== scroll (กระดาษม้วน) ===== */
+  .scroll{position:relative;display:inline-flex;flex-direction:column;align-items:stretch;max-width:100%;margin:4px 10px 0}
+  .scroll .roller{position:relative;z-index:2;height:28px;border-radius:14px;margin:0 -10px;
+    background:linear-gradient(#7a5222,#e8c88a 26%,#fff0c8 44%,#c99a5c 70%,#6f4a1e);box-shadow:0 5px 8px rgba(0,0,0,.4)}
+  .scroll .roller::before,.scroll .roller::after{content:"";position:absolute;top:3px;bottom:3px;width:12px;border-radius:6px;background:#6b3a12}
+  .scroll .roller::before{left:-5px}.scroll .roller::after{right:-5px}
+  .paper{height:0;overflow:hidden;background:#fff6dc;transition:height 1.9s cubic-bezier(.25,.8,.25,1);
+    box-shadow:inset 0 12px 14px -8px rgba(0,0,0,.4),inset 0 -12px 14px -8px rgba(0,0,0,.4)}
+  .paper img{display:block;width:auto;height:auto;max-width:min(76vw,420px);max-height:54vh;margin:0 auto}
+  .scroll::after{content:"";position:absolute;z-index:3;left:50%;top:-3px;bottom:-3px;width:34px;margin-left:-17px;border-radius:5px;
+    background:linear-gradient(90deg,#a81c28,#ee4a56 50%,#a81c28);box-shadow:0 3px 6px rgba(0,0,0,.35);
+    transition:opacity .5s,transform .8s}
+  .scroll.open::after{opacity:0;transform:translateY(-34px) scale(.5) rotate(25deg)}
+  .scroll.wait{animation:scrollWiggle 1.5s ease-in-out infinite;cursor:pointer}
+  .scroll.jolt{animation:scrollJolt .35s linear}
+  @keyframes scrollWiggle{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+  @keyframes scrollJolt{0%,100%{transform:rotate(0)}25%{transform:rotate(-14deg) scale(1.08)}75%{transform:rotate(14deg) scale(1.08)}}
+  .scrollHint{margin-top:16px;font-size:14px;line-height:1.6;color:#fff3a8}
+  .scrollHint .btn{margin-top:8px;font-size:13px;padding:7px 18px}
+
+  @media (max-width:820px){
+    .stage{flex-direction:column;align-items:stretch}
+    .box{padding:20px 14px 44px}
+    .satin{padding:40px 10px 36px;row-gap:26px}
+    .hammer{width:64px;height:80px}
+    .reveal{width:90px;height:90px;font-size:38px}
+  }
+</style>
+</head>
+<body>
+
+<div class="scene">
+  <canvas id="snow"></canvas>
+  <div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div>
+
+  <div class="banner">ทุบไข่ทอง ลุ้นรับรางวัล!</div>
+
+  <!-- ===== Cartoon characters (original SVG) ===== -->
+  <div class="char snowman">
+    <svg viewBox="0 0 100 130"><ellipse cx="50" cy="122" rx="30" ry="6" fill="#9ec3da" opacity=".5"/>
+      <circle cx="50" cy="90" r="30" fill="#fff" stroke="#cfe3ef" stroke-width="2"/>
+      <circle cx="50" cy="50" r="22" fill="#fff" stroke="#cfe3ef" stroke-width="2"/>
+      <rect x="30" y="36" width="40" height="7" rx="3" fill="#c0272d"/>
+      <rect x="35" y="14" width="30" height="24" rx="4" fill="#2b2f4a"/>
+      <rect x="35" y="30" width="30" height="5" fill="#c0272d"/>
+      <circle cx="42" cy="50" r="3" fill="#222"/><circle cx="58" cy="50" r="3" fill="#222"/>
+      <path d="M50 55 L68 59 L50 62Z" fill="#ff8a1f"/>
+      <path d="M43 62 Q50 68 57 62" stroke="#222" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <circle cx="50" cy="82" r="3" fill="#333"/><circle cx="50" cy="94" r="3" fill="#333"/>
+      <path d="M22 78 L8 68 M78 78 L92 66" stroke="#7a4a22" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="36" cy="56" r="4" fill="#ffb3b3" opacity=".7"/><circle cx="64" cy="56" r="4" fill="#ffb3b3" opacity=".7"/>
+    </svg>
+  </div>
+
+  <div class="char penguin">
+    <svg viewBox="0 0 100 120"><ellipse cx="50" cy="114" rx="28" ry="5" fill="#9ec3da" opacity=".5"/>
+      <ellipse cx="50" cy="72" rx="32" ry="38" fill="#3b4a7a"/>
+      <ellipse cx="50" cy="80" rx="21" ry="28" fill="#fff"/>
+      <path d="M28 50 Q14 70 22 92 Q30 76 32 60Z" fill="#2f3b66"/><path d="M72 50 Q86 70 78 92 Q70 76 68 60Z" fill="#2f3b66"/>
+      <circle cx="40" cy="52" r="6" fill="#fff"/><circle cx="60" cy="52" r="6" fill="#fff"/>
+      <circle cx="41" cy="53" r="3" fill="#111"/><circle cx="59" cy="53" r="3" fill="#111"/>
+      <path d="M43 60 L57 60 L50 69Z" fill="#ffa726"/>
+      <ellipse cx="38" cy="110" rx="10" ry="4" fill="#ffa726"/><ellipse cx="62" cy="110" rx="10" ry="4" fill="#ffa726"/>
+      <path d="M22 38 Q50 -2 78 38Z" fill="#d6323a"/><rect x="20" y="34" width="60" height="8" rx="4" fill="#fff"/><circle cx="50" cy="6" r="6" fill="#fff"/>
+      <circle cx="33" cy="62" r="4" fill="#ff9fa8" opacity=".7"/><circle cx="67" cy="62" r="4" fill="#ff9fa8" opacity=".7"/>
+    </svg>
+  </div>
+
+  <div class="char present">
+    <svg viewBox="0 0 110 120"><ellipse cx="55" cy="114" rx="34" ry="5" fill="#9ec3da" opacity=".5"/>
+      <rect x="18" y="38" width="74" height="70" rx="10" fill="#37a85a"/>
+      <rect x="12" y="26" width="86" height="22" rx="8" fill="#2c8f4b"/>
+      <rect x="48" y="26" width="14" height="82" fill="#d6323a"/>
+      <path d="M55 26 Q30 -4 38 20 Q44 30 55 26 Q66 30 72 20 Q80 -4 55 26Z" fill="#d6323a"/>
+      <circle cx="38" cy="66" r="7" fill="#fff"/><circle cx="72" cy="66" r="7" fill="#fff"/>
+      <circle cx="39" cy="67" r="3.5" fill="#222"/><circle cx="71" cy="67" r="3.5" fill="#222"/>
+      <path d="M44 80 Q55 92 66 80" fill="#7a1a1a" stroke="#222" stroke-width="1.5"/>
+      <circle cx="28" cy="78" r="4" fill="#ffb3b3" opacity=".7"/><circle cx="82" cy="78" r="4" fill="#ffb3b3" opacity=".7"/>
+    </svg>
+  </div>
+
+  <div class="char reindeer">
+    <svg viewBox="0 0 100 110"><ellipse cx="50" cy="104" rx="28" ry="5" fill="#9ec3da" opacity=".5"/>
+      <path d="M30 30 L20 8 M20 18 L8 16 M70 30 L80 8 M80 18 L92 16" stroke="#7a4a22" stroke-width="5" stroke-linecap="round" fill="none"/>
+      <ellipse cx="26" cy="38" rx="9" ry="6" fill="#a8703a" transform="rotate(-25 26 38)"/><ellipse cx="74" cy="38" rx="9" ry="6" fill="#a8703a" transform="rotate(25 74 38)"/>
+      <ellipse cx="50" cy="62" rx="32" ry="36" fill="#b8793e"/>
+      <ellipse cx="50" cy="76" rx="18" ry="16" fill="#e7c297"/>
+      <circle cx="38" cy="54" r="5" fill="#fff"/><circle cx="62" cy="54" r="5" fill="#fff"/>
+      <circle cx="39" cy="55" r="2.8" fill="#222"/><circle cx="61" cy="55" r="2.8" fill="#222"/>
+      <circle cx="50" cy="72" r="8" fill="#e8283a"><animate attributeName="opacity" values="1;.6;1" dur="1.4s" repeatCount="indefinite"/></circle>
+      <path d="M42 84 Q50 90 58 84" stroke="#6b3a14" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <circle cx="28" cy="68" r="4" fill="#ff9fa8" opacity=".7"/><circle cx="72" cy="68" r="4" fill="#ff9fa8" opacity=".7"/>
+    </svg>
+  </div>
+
+  <div class="char snowman2">
+    <svg viewBox="0 0 80 90"><circle cx="40" cy="62" r="22" fill="#fff" stroke="#cfe3ef" stroke-width="2"/><circle cx="40" cy="30" r="17" fill="#fff" stroke="#cfe3ef" stroke-width="2"/>
+      <path d="M22 18 Q40 -8 58 18Z" fill="#2f9e52"/><circle cx="40" cy="4" r="5" fill="#fff"/>
+      <circle cx="34" cy="28" r="2.6" fill="#222"/><circle cx="46" cy="28" r="2.6" fill="#222"/>
+      <path d="M40 32 L52 35 L40 37Z" fill="#ff8a1f"/><rect x="26" y="42" width="28" height="6" rx="3" fill="#d6323a"/></svg>
+  </div>
+
+  <div class="walker">
+    <svg viewBox="0 0 60 70"><ellipse cx="30" cy="38" rx="20" ry="24" fill="#3b4a7a"/><ellipse cx="30" cy="44" rx="13" ry="17" fill="#fff"/>
+      <circle cx="24" cy="30" r="4" fill="#fff"/><circle cx="36" cy="30" r="4" fill="#fff"/><circle cx="25" cy="31" r="2" fill="#111"/><circle cx="35" cy="31" r="2" fill="#111"/>
+      <path d="M26 36 L34 36 L30 42Z" fill="#ffa726"/><ellipse cx="22" cy="64" rx="7" ry="3" fill="#ffa726"/><ellipse cx="38" cy="64" rx="7" ry="3" fill="#ffa726"/>
+      <path d="M12 20 Q30 -6 48 20Z" fill="#d6323a"/><rect x="11" y="17" width="38" height="6" rx="3" fill="#fff"/></svg>
+  </div>
+
+  <!-- ================= MAIN ================= -->
+  <main class="stage">
+    <section class="box" id="box">
+      <div class="hammer idle" id="hammer"><div class="head"></div><div class="handle"></div></div>
+      <div class="satin" id="eggs"></div>
+      <div class="ornament"></div>
+      <div class="ribbon"></div>
+    </section>
+
+    <p class="hint">
+      เลือกทุบ<b>ไข่ทองคำ</b>ได้ครั้งละ 1 ฟอง เมื่อทุบแล้วจะมี<b>กระดาษม้วน</b>ปรากฏขึ้น — <b>เขย่ามือถือ</b>หรือกดปุ่มเพื่อคลี่ดูเลขนำโชค
+    </p>
+    <button class="again" id="againBtn" type="button">เล่นอีกครั้ง</button>
+  </main>
+</div>
+
+<!-- ================= RESULT MODAL ================= -->
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="card" id="card">
+    <h2 id="modalTitle">ยินดีด้วย! คุณได้เลขนำโชค</h2>
+    <p class="small">เลขที่สุ่มได้จากไข่ทองคำ</p>
+    <div class="big" id="bigNum">01</div>
+
+    <div class="scroll wait" id="scroll" title="คลิกหรือเขย่ามือถือเพื่อคลี่กระดาษ">
+      <div class="roller"></div>
+      <div class="paper" id="paper">
+        <img id="prizeImg" alt="รางวัลนำโชค">
+      </div>
+      <div class="roller"></div>
+    </div>
+
+    <div class="scrollHint" id="scrollHint">
+      <div>เขย่ามือถือ หรือคลิกที่กระดาษม้วนเพื่อคลี่ดูรายละเอียด</div>
+      <button class="btn blue" id="unrollBtn" type="button">คลี่กระดาษม้วน</button>
+    </div>
+
+    <div style="margin-top:18px">
+      <button class="btn red" id="closeModalBtn" type="button">ปิดหน้าต่าง</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  // ใช้ Relative Path เพื่อให้ทำงานได้บน GitHub Pages
+  // หากยังไม่มีไฟล์รูปในโฟลเดอร์ ./img/ ระบบจะสร้างภาพ SVG สำรองให้อัตโนมัติ
+  const PRIZE_IMAGES = {
+    '01': './img/prize-01.png',
+    '02': './img/prize-02.png',
+    '03': './img/prize-03.png',
+    '04': './img/prize-04.png',
+    '05': './img/prize-05.png'
+  };
+
+  function makeFallbackPrizeDataUrl(code) {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="360" height="240" viewBox="0 0 360 240">
+      <defs>
+        <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#fff4c2"/>
+          <stop offset="100%" stop-color="#f5b82e"/>
+        </linearGradient>
+      </defs>
+      <rect width="360" height="240" rx="18" fill="url(#g)"/>
+      <rect x="14" y="14" width="332" height="212" rx="12" fill="none" stroke="#c0272d" stroke-width="4" stroke-dasharray="8 6"/>
+      <text x="180" y="88" text-anchor="middle" font-family="Kanit,sans-serif" font-size="24" font-weight="800" fill="#8e1018">ใบคำทำนายเลขนำโชค</text>
+      <text x="180" y="150" text-anchor="middle" font-family="Kanit,sans-serif" font-size="68" font-weight="800" fill="#7a3d00">${code}</text>
+      <text x="180" y="196" text-anchor="middle" font-family="Kanit,sans-serif" font-size="18" font-weight="600" fill="#2f9e52">โชคดีมีชัยตลอดเทศกาล!</text>
+    </svg>`;
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  }
+
+  const NUMBERS = ['01', '02', '03', '04', '05'];
+  const box = document.getElementById('box');
+  const eggsWrap = document.getElementById('eggs');
+  const hammer = document.getElementById('hammer');
+  const againBtn = document.getElementById('againBtn');
+
+  const modal = document.getElementById('modal');
+  const bigNum = document.getElementById('bigNum');
+  const scrollEl = document.getElementById('scroll');
+  const paperEl = document.getElementById('paper');
+  const prizeImg = document.getElementById('prizeImg');
+  const scrollHint = document.getElementById('scrollHint');
+  const unrollBtn = document.getElementById('unrollBtn');
+  const closeModalBtn = document.getElementById('closeModalBtn');
+
+  let busy = false;
+  let roundFinished = false;
+  let scrollOpened = false;
+  let currentLuckyNum = null;
+
+  function shuffle(arr) {
+    const copy = arr.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
+  function spawnShards(slotEl) {
+    for (let i = 0; i < 14; i++) {
+      const shard = document.createElement('div');
+      shard.className = 'shard';
+      const angle = (Math.PI * 2 * i) / 14 + (Math.random() - 0.5) * 0.4;
+      const dist = 45 + Math.random() * 55;
+      const tx = Math.cos(angle) * dist;
+      const ty = Math.sin(angle) * dist - 20;
+      shard.style.left = '50%';
+      shard.style.top = '50%';
+      slotEl.appendChild(shard);
+
+      shard.animate([
+        { transform: 'translate(-50%, -50%) scale(1) rotate(0deg)', opacity: 1 },
+        { transform: `translate(calc(-50% + ${tx}px), calc(-50% + ${ty}px)) scale(0.5) rotate(${240 + Math.random() * 240}deg)`, opacity: 0 }
+      ], { duration: 650, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' })
+      .onfinish = () => shard.remove();
+    }
+  }
+
+  function launchConfetti() {
+    const colors = ['#ffd84a', '#ff4d5a', '#4cc975', '#68a6ff', '#fff'];
+    for (let i = 0; i < 36; i++) {
+      const c = document.createElement('div');
+      c.className = 'confetti';
+      c.style.left = Math.random() * 100 + 'vw';
+      c.style.background = colors[i % colors.length];
+      c.style.animationDuration = (2.2 + Math.random() * 1.8) + 's';
+      c.style.animationDelay = (Math.random() * 0.4) + 's';
+      document.body.appendChild(c);
+      c.addEventListener('animationend', () => c.remove());
+    }
+  }
+
+  function moveHammerToSlot(slotEl) {
+    const boxRect = box.getBoundingClientRect();
+    const slotRect = slotEl.getBoundingClientRect();
+    const targetLeft = (slotRect.left - boxRect.left) + slotRect.width * 0.58 - (hammer.offsetWidth * 0.35);
+    const targetTop = (slotRect.top - boxRect.top) - hammer.offsetHeight * 0.35;
+    hammer.classList.remove('idle');
+    hammer.style.left = targetLeft + 'px';
+    hammer.style.top = targetTop + 'px';
+  }
+
+  function resetHammer() {
+    hammer.classList.remove('hit');
+    hammer.style.left = '2%';
+    hammer.style.top = '-2%';
+    hammer.classList.add('idle');
+  }
+
+  function openScroll() {
+    if (!modal.classList.contains('show') || scrollOpened) return;
+    scrollOpened = true;
+    scrollEl.classList.remove('wait');
+    scrollEl.classList.add('jolt', 'open');
+    setTimeout(() => scrollEl.classList.remove('jolt'), 380);
+
+    const imgHeight = prizeImg.naturalHeight
+      ? Math.min(prizeImg.naturalHeight * (Math.min(window.innerWidth * 0.76, 420) / Math.max(prizeImg.naturalWidth, 1)), window.innerHeight * 0.54)
+      : 220;
+    paperEl.style.height = Math.max(160, Math.round(imgHeight)) + 'px';
+    scrollHint.innerHTML = `<div>เลขนำโชคของคุณคือ <b>${currentLuckyNum}</b></div>`;
+    launchConfetti();
+  }
+
+  function openResultModal(num) {
+    currentLuckyNum = num;
+    scrollOpened = false;
+    bigNum.textContent = num;
+
+    paperEl.style.height = '0px';
+    scrollEl.classList.remove('open');
+    scrollEl.classList.add('wait');
+    scrollHint.innerHTML = `
+      <div>เขย่ามือถือ หรือคลิกที่กระดาษม้วนเพื่อคลี่ดูรายละเอียด</div>
+      <button class="btn blue" id="unrollBtn" type="button">คลี่กระดาษม้วน</button>
+    `;
+    document.getElementById('unrollBtn').addEventListener('click', openScroll);
+
+    const candidateSrc = PRIZE_IMAGES[num] || makeFallbackPrizeDataUrl(num);
+    prizeImg.onerror = () => {
+      prizeImg.onerror = null;
+      prizeImg.src = makeFallbackPrizeDataUrl(num);
+    };
+    prizeImg.src = candidateSrc;
+
+    modal.classList.add('show');
+    requestShakePermissionIfNeeded();
+  }
+
+  function closeResultModal() {
+    modal.classList.remove('show');
+    if (roundFinished) {
+      againBtn.classList.add('show');
+    }
+  }
+
+  function handleEggClick(slotEl, eggBtn, revealEl, chosenNum) {
+    if (busy || roundFinished || eggBtn.disabled) return;
+    busy = true;
+
+    moveHammerToSlot(slotEl);
+    eggBtn.classList.add('shake');
+
+    setTimeout(() => {
+      hammer.classList.add('hit');
+    }, 220);
+
+    setTimeout(() => {
+      eggBtn.classList.remove('shake');
+      eggBtn.classList.add('broken');
+      eggBtn.disabled = true;
+      spawnShards(slotEl);
+
+      revealEl.textContent = chosenNum;
+      revealEl.classList.add('show');
+
+      // ล็อกไข่ใบอื่นในรอบนี้
+      eggsWrap.querySelectorAll('.egg').forEach((otherEgg) => {
+        if (otherEgg !== eggBtn) {
+          otherEgg.disabled = true;
+          otherEgg.classList.add('locked');
+        }
+      });
+
+      roundFinished = true;
+      busy = false;
+      setTimeout(() => openResultModal(chosenNum), 550);
+    }, 520);
+  }
+
+  function renderEggs() {
+    eggsWrap.innerHTML = '';
+    roundFinished = false;
+    busy = false;
+    againBtn.classList.remove('show');
+    resetHammer();
+
+    const pool = shuffle(NUMBERS);
+    pool.forEach((num, idx) => {
+      const slot = document.createElement('div');
+      slot.className = 'slot';
+
+      const egg = document.createElement('button');
+      egg.type = 'button';
+      egg.className = 'egg';
+      egg.setAttribute('aria-label', `ไข่ทองคำใบที่ ${idx + 1}`);
+      egg.innerHTML = `<span class="num">${idx + 1}</span>`;
+
+      const reveal = document.createElement('button');
+      reveal.type = 'button';
+      reveal.className = 'reveal';
+      reveal.title = 'คลิกเพื่อดูผลรางวัล';
+      reveal.addEventListener('click', () => openResultModal(num));
+
+      egg.addEventListener('click', () => handleEggClick(slot, egg, reveal, num));
+
+      slot.appendChild(egg);
+      slot.appendChild(reveal);
+      eggsWrap.appendChild(slot);
+    });
+  }
+
+  // เขย่ามือถือเพื่อคลี่กระดาษม้วน
+  let lastShakeTime = 0;
+  function handleDeviceMotion(e) {
+    if (!modal.classList.contains('show') || scrollOpened) return;
+    const acc = e.accelerationIncludingGravity;
+    if (!acc) return;
+    const magnitude = Math.sqrt((acc.x || 0) ** 2 + (acc.y || 0) ** 2 + (acc.z || 0) ** 2);
+    const now = Date.now();
+    if (magnitude > 24 && now - lastShakeTime > 800) {
+      lastShakeTime = now;
+      openScroll();
+    }
+  }
+
+  function requestShakePermissionIfNeeded() {
+    if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+      DeviceMotionEvent.requestPermission().catch(() => {});
+    }
+  }
+
+  window.addEventListener('devicemotion', handleDeviceMotion, { passive: true });
+  scrollEl.addEventListener('click', openScroll);
+  unrollBtn.addEventListener('click', openScroll);
+  closeModalBtn.addEventListener('click', closeResultModal);
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) closeResultModal();
+  });
+  againBtn.addEventListener('click', renderEggs);
+
+  // เอฟเฟกต์หิมะตกบน Canvas
+  const snowCanvas = document.getElementById('snow');
+  const ctx = snowCanvas.getContext('2d');
+  let flakes = [];
+
+  function resizeSnow() {
+    snowCanvas.width = window.innerWidth;
+    snowCanvas.height = window.innerHeight;
+  }
+
+  function initFlakes() {
+    const count = Math.min(90, Math.floor(window.innerWidth / 16));
+    flakes = Array.from({ length: count }, () => ({
+      x: Math.random() * snowCanvas.width,
+      y: Math.random() * snowCanvas.height,
+      r: 1.5 + Math.random() * 3,
+      vy: 0.8 + Math.random() * 1.6,
+      vx: -0.4 + Math.random() * 0.8,
+      a: 0.4 + Math.random() * 0.55
+    }));
+  }
+
+  function drawSnow() {
+    ctx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+    for (const f of flakes) {
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255,255,255,${f.a})`;
+      ctx.fill();
+
+      f.y += f.vy;
+      f.x += f.vx + Math.sin(f.y * 0.015) * 0.35;
+
+      if (f.y > snowCanvas.height + 10) {
+        f.y = -10;
+        f.x = Math.random() * snowCanvas.width;
+      }
+      if (f.x > snowCanvas.width + 10) f.x = -10;
+      if (f.x < -10) f.x = snowCanvas.width + 10;
+    }
+    requestAnimationFrame(drawSnow);
+  }
+
+  window.addEventListener('resize', () => {
+    resizeSnow();
+    initFlakes();
+  });
+
+  resizeSnow();
+  initFlakes();
+  drawSnow();
+  renderEggs();
+})();
+</script>
+</body>
+</html>
